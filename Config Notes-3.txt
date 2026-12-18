@@ -1,0 +1,160 @@
+Request:
+Migrate customer ports off WNSLNCPV2AW in prep for shelf decom
+
+From
+ISPEST-29917
+Only connections to WNSLNCPV2AW are:
+
+Uplinks ports:
+wnslncpv2aw ge-0/1/0 <> wnslncpv2cw ge-3/0/1
+wnslncpv2aw ge-0/1/1 <> wnslncpv2cw ge-3/0/0
+
+Access ports:
+wnslncpv2aw ge-0/0/0 <> wnslncpv02y ge-0/0/36
+wnslncpv2aw ge-0/0/1 <> wnslncpv02y ge-0/0/47
+
+Please migrate the RJ45 ethernet ports off of WNSLNCPV2AW directly on to WNSLNCPV02Y, so that 2AW may be decommissioned and the card in slot 3 of 2CW may be reclaimed.
+
+Full service paths
+33.L1XX.007097..TWCC
+33.L1XX.007098..TWCC
+WNSLNCPV02Y ge-0/0/36 > WNSLNCPV2AW ge-0/0/0
+WNSLNCPV02Y ge-0/0/47 > WNSLNCPV2AW ge-0/0/1
+
+WNSLNCPV2AW ge-0/1/0 > WNSLNCPV2CW ae0 ge-3/0/1
+WNSLNCPV2AW ge-0/1/1 > WNSLNCPV2CW ae0 ge-3/0/0
+
+WNSLNCPV2CW ae0 > WNSLNCPV1CW > WNSLNCPV1QW ge-1/0/0> WNSLNCHY1AW
+
+------------------------------------------------------------------------------------------------
+
+
+Corterius Cheeks 10/14/2026 9:33You 10/13/2026 4:46 PM • Hello, sir. Do you have a moment?
+It's regarding: https://jira.charter.com/browse/SEEND-43049 
+
+John Tharp 10/14/2026 7:46 AM • Hey, I'm back online. Sure, what's up?
+You 10/14/2026 8:24 AM •
+I was reviewing the project and it appears that we are migrating circuits from WNSLNCPV2AW, which is currently inaccessible, to WNSLNCPV02Y, correct? If so, do you have the IP address of WNSLNCPV02Y? I was unable to locate it in Granite or on the network.
+
+John Tharp 10/14/2026 8:26 AM • WNSLNCPV02Y (24.28.248.15) is a NEO router
+For example 33.L1XX.007097..TWCC vlan 400
+PEG encoder > NEO's O2Y > EX4200 2AW > 2CW > the other MX router 1CW > 1QW ge-1/0/0 > WNSLNCHY1AW
+
+Changing to
+
+PEG encoder > NEO's O2Y > 0QW vlan400 > 1CW > 1CW > vlan400 1QW ge-1/0/0 > WNSLNCHY1AW
+With the video coming in a different CES than the CPE, we can keep the VLAN400 accross it - similar thing for 33.L1XX.007098..TWCC vlan 401.
+
+John Tharp 10/14/2026 8:27 AM • Basically we're moving the connections from O2Y > 2AW over to O2Y > 0QW
+It goofy, it's old, it's PEG video.
+
+John Tharp 10/14/2026 8:29 AM • I hope that makes sense.
+
+John Tharp 10/14/2026 8:33 AM • WNSLNCPV02Y ge-0/0/47 has both vlans 400 and 401 on it, so I'm not entirely sure how WNSLNCPV02Y ge-0/0/36 comes into play.
+You might need one or two new ports on 0QW, I sent a couple of copper SFPs along with a spare just in case.
+
+You 10/14/2026 8:38 AM • Yes, it makes sense. Do you happen to know the path for vlan 211 (33.L2XX.000270.GSO.TWCC) as well?
+
+John Tharp 10/14/2026 8:51 AM • <looking over my notes> let me see if I can trace that one out. It's an Internal TWC order for NEWS CHANNEL 14//3500 MYER LEE DR that looks like it was supposed to have migrated to 3QW ge-0/0/62, but that port is down.
+
+John Tharp 10/14/2026 9:03 AM • ae0.211 33.L2XX.000270.GSO.TWCC doesn't appear to be bound to anything - I think it's an orphan. <looking>
+
+You 10/14/2026 9:14 AM • I found this comment in Granite.
+
+John Tharp 10/14/2026 9:19 AM • yeah, but that date - 2011?
+Current Live Path:
+
+John Tharp 10/14/2026 9:19 AM •
+John Tharp 10/14/2026 9:20 AM • former revision:
+John Tharp 10/14/2026 9:20 AM •
+John Tharp 10/14/2026 9:22 AM •
+John Tharp 10/14/2026 9:23 AM •
+
+You 10/14/2026 9:24 AM •
+WNSLNCTC2ZW--> show port
+|Port Eid       |Admin State|Operational State|MAC Address      |Service Type |Config Speed
+|---------------|-----------|-----------------|-----------------|-------------|--------------|
+|network-1-1-1-1|in-service |normal           |84:c8:07:b8:0d:99|Not Available|auto-1000-full
+|network-1-1-1-2|unassigned |outage           |84:c8:07:b8:0d:9a|Not Available|auto
+|access-1-1-1-3 |in-service |normal           |84:c8:07:b8:0d:9b|evpl         |auto
+|access-1-1-1-4 |unassigned |outage           |84:c8:07:b8:0d:9c|epl          |auto
+|access-1-1-1-5 |unassigned |outage           |84:c8:07:b8:0d:9d|epl          |auto
+|access-1-1-1-6 |unassigned |outage           |84:c8:07:b8:0d:9e|epl          |auto
+WNSLNCTC2ZW-->
+
+You 10/14/2026 9:24 AM •
+WNSLNCTC2ZW-NE-1:access-1-1-1-3--> show flow flow-1-1-1-3-1
+Admin State : in-service
+Operational State : normal
+Secondary States : act
+Circuit Name : 33.L1XX.011118..CHTR
+C-Tag : 1263-1
+
+WNSLNCTC2ZW-NE-1:access-1-1-1-3-->
+This CPE shows a different CID.
+
+You 10/14/2026 9:26 AM •
+
+WNSLNCTC2ZW-NE-1:access-1-1-1-3--> show sys
+System Name : WNSLNCTC2ZW
+System Location : NOVANT HEALTH SUBGROUP, 2001 TODAYS WOMAN AVE
+System Contact : NOVANT HEALTH SUBGROUP,
+System Description : FSP 150-GE114Pro
+CLI Prefix : WNSLNCTC2ZW
+
+John Tharp 10/14/2026 9:26 AM • Well, yes, the GSO circuit IDs are really old L-TWC ones.
+
+You 10/14/2026 9:26 AM • Oh okay, understood.
+
+You 10/14/2026 9:27 AM •
+WNSLNCTC2ZW-NE-1:network-1-1-1-1--> show network-port network-1-1-1-1
+Admin State : in-service
+Operational State : normal
+Secondary States : act
+Alias : 33001.GE1.WNSLNCPV3QW.WNSLNCTC2ZW:UPLINK:WNSLNCPV3QW:GE-0/0/72:10.20.112.26
+{master:0}
+
+ccheeks@WNSLNCPV3QW> show interfaces descriptions | match 0/0/72
+ge-0/0/72       up    up   33001.GE1.WNSLNCPV3QW.WNSLNCTC2ZW:CPE:WNSLNCTC2ZW:NETWORK-1-1-1-1:10.20.113.146
+{master:0}
+
+ccheeks@WNSLNCPV3QW> show ethernet-switching table | match 0/0/72
+ELAN1263            20:6c:8a:b5:20:00   D             -   ge-0/0/72.0            0         0
+ELAN1263            20:6c:8a:b5:21:01   D             -   ge-0/0/72.0            0         0
+MGMT                84:c8:07:b8:0d:99   D             -   ge-0/0/72.0            0         0
+{master:0}
+
+ccheeks@WNSLNCPV3QW> show configuration | display set | match 1263
+set interfaces ge-0/0/72 unit 0 family ethernet-switching vlan members ELAN1263
+set vlans ELAN1263 description 33.L1XX.011118..CHTR:CUST:ELAN:27105:
+set vlans ELAN1263 vlan-id 1263
+{master:0}
+
+ccheeks@WNSLNCPV3QW>
+
+John Tharp 10/14/2026 9:29 AM • I don't see any l2circuit / MPLS / or anything else routing 33.L2XX.000270.GSO.TWCC
+My best guess is that it was orphaned during a migration and can be decom'd.
+
+You 10/14/2026 9:31 AM •
+Interface: ae0.211, Enabled, Link is Up
+Flags: SNMP-Traps 0x4000
+Encapsulation: VLAN-CCC
+VLAN-Tag [ 0x8100.211 ]
+Local statistics:                                                Current delta
+Input bytes:                         0                                   [0]
+Output bytes:                        0                                   [0]
+Input packets:                       0                                   [0]
+Output packets:                      0                                   [0]
+Remote statistics:
+Input bytes:                 701453746 (0 bps)                       [34512]
+Output bytes:                        0 (0 bps)                           [0]
+Input packets:                 8495945 (0 pps)                         [408]
+Output packets:                      0 (0 pps)                           [0]
+Traffic statistics:
+Input bytes:                 701453746                               [34512]
+Output bytes:                        0                                   [0]
+Input packets:                 8495945                                 [408]
+Output packets:                      0                                   [0]
+
+You 10/14/2026 9:32 AM •
+I don't show any traffic on 33.L2XX.000270.GSO.TWCC as well. Okay, so our migration target is vlan 400 and vlan 401! Thanks! That's what I wanted to confirm.

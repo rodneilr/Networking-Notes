@@ -1,0 +1,34 @@
+David Owen 11/10/2026 12:53 PM • One more round of slightly knitpicky stuff 😉
+Just for the purposes of streamlining the workflow all of those delete commands can be paired down to just this:
+
+delete interfaces ge-3/0/0
+delete interfaces ge-3/0/1
+delete interfaces ae0
+delete class-of-service interfaces ae0
+delete protocols oam ethernet link-fault-management interface ae0 pdu-interval 1000
+delete protocols l2circuit neighbor 24.199.192.102 interface ae0.401
+delete protocols l2circuit neighbor 24.199.192.102 interface ae0.400
+delete bridge-domains CPEMGMT interface ae0.99
+
+Also, technically speaking you don't need these two lines, doesn't hurt to keep them but they will be applied by the scripts that run during your commit if they aren't there:
+
+set protocols oam ethernet link-fault-management interface ge-1/0/94 pdu-interval 1000
+set protocols lldp interface ge-1/0/94
+
+Speaking of commit scripts, when setting bandwidth best practice is to only use the bandwidth command and not set the individual policers, a script does that as well.
+
+For instance this:
+
+set interfaces ae19 unit 400 bandwidth 5m
+set interfaces ae19 unit 400 family ccc policer input RL_5m
+set interfaces ae19 unit 400 family ccc policer output RL_5m
+
+Can just be entered as:
+
+set interfaces ae19 unit 400 bandwidth 5m
+
+And the other two lines will be entered by the scripts automatically. Again, for this MOP it won't break anything to leave it but best practice is to just use the one command.
+
+
+
+

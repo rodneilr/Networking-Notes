@@ -1,0 +1,169 @@
+Spectrum Notes
+
+
+**Charter NOC**
+877-581-3492 option 1 (Austin)
+			 option 2 (Louisville)
+
+Meeting Password - 	MyvU6Cks
+
+76.81.131.128 anaca-jumphost-01.chtrse.com Anaheim, CA
+76.81.131.143 anaca-jumphost-02.chtrse.com Anaheim, CA
+98.6.16.34 austx-jumphost-01.chtrse.com Austin, TX
+98.6.16.242 austx-jumphost-02.chtrse.com Austin, TX
+67.53.231.168 clboh-jumphost-01.chtrse.com Columbus, OH
+67.53.231.188 clboh-jumphost-02.chtrse.com Columbus, OH
+47.44.239.107 sparta-jumphost-01.chtrse.com Spartanburg, SC (L-CHTR)
+47.44.239.21 sparta-shiva-01.chtrse.com Spartanburg, SC (L-CHTR)
+24.95.243.21 tampa-shiva-01.chtrse.com Tampa, FL (L-BHN)
+
+-------------------------------------------------------------------------------
+
+Cisco ASR (Legacy Charter Platform) to Juniper MX Migration
+
+- VLANs 1100 - 1199 for FIAs
+- VLANs 1200 - 1299 for Layer 2 Services (ELAN)
+- VLANs 1300 - 1399 for Voice Services
+
+Think Migration in terms of ports
+
+(Cisco) ** sh run formal | i "interface name"
+this is what you'll have to convert to juniper commands
+
+(Cisco) sh int desc | i 1100
+
+(Juniper) show interface description | match "string"
+	show configuration | display set | match "string"
+	show ethernet-switching table | match "port or description)
+	
+
+
+
+Naming convention for legacy platform is a little different
+
+sh arp | i "interface name"
+
+
+------------------------------------------
+
+23 day notice - CRQ
+
+Look at bgp circuits behind it - not part of workflow now
+
+-----------------------------------------------
+
+Creating a MOP
+
+
+
+/info - Inserts a blue information callout box.
+/note or /warning - Inserts colored alert boxes.
+/toc - Inserts an automatic Table of Contents based on your headings.
+/jira - Connects and displays Jira issues or backlogs directly on the page.
+/expand - Creates a collapsible dropdown section to hide extra details.
+
+-------------------------------------------------
+
+SV - Stanging Vendor (Project to install new device)
+gearbox link - Additional Infomration for shipping. Link will be on JIRA - Email CTOS employees for shipping info
+-When ready to schedule once you find out who tech is from TechOps (Add site access reqhest in CRQ)
+-email to CTOS have material shipped to destination
+
+Move JIRA into scheduling after writing/approval MOP
+Anything pending - Move into "Has Dependency"
+
+
+Project Process
+
+JIRA review PDG - 10 days
+move status to ---> Writing MOP
+
+-------------------------------------------------------
+
+
+Greetings, team. Below are the rollback commands pertaining to the ASR 9K router.
+Back Out Plan
+If rollback is needed, rollback of 9k to be performed.
+ASR 9K
+show configuration commit list
+show configuration rollback changes last 1 `(or applicable number of commits applied as verified by previous command)`
+
+conf t
+load rollback changes last 1
+show commit changes diff
+%VERIFY CHANGES TO BE ROLLED BACK%
+commit comment "ROLLBACK - <CRQ>"
+end 
+
+------------------------------------------------------------
+
+John Tharp 11/2/2026 8:09 AM • It's ok:
+EX4200 = 1 kW.
+Nokia 7750 SR-7 = 4 or 5 kW.
+Nokia 7750 SR-12 = 8 or 9 kW.
+Juniper MX480 = 4 kW.
+Juniper MX960 = 8 kW.
+
+---------------------------------
+
+
+AAR
+svc-enteng-tad-seeo@charter.com
+DL-SBNOE-IO-Augments-Migrations-Provisioning@charter.com
+DL-SBNOE-IO-TIER4@charter.com
+DL-SENOE-ONO-Internal@charter.com
+DL-SENOE-ONO-Contractors@charter.com
+
+
+-----------------------------
+
+----------------------------------
+CBO Jumphosts
+
+enwdcocd01n.netops.charter.com
+chrcnctr01n.netops.charter.com
+tustcaft01n.netops.charter.com
+dllatxl301n.netops.charter.com
+clmkohpe01n.netops.charter.com
+drhmncev01n.netops.charter.com
+albynyyf01n.netops.charter.com
+nyquny9101n.netops.charter.com
+mnchtnem01n.netops.charter.com
+
+
+---------------------------------------
+
+Closing JIRA tickets
+
+*Migrated as designed if no changes to original designed
+
+CRQ - 005000223749
+
+------------------------------------------------------
+
+JIRA - SEEIMP-134623
+
+VLAN 1100 is already in use on ACX (SMTRSC871QW)
+
+P3205446@re0.SMTRSC621CW> show configuration | display set | match 5/0/3   
+set interfaces ge-5/0/3 apply-groups SERVICEPORT
+set interfaces ge-5/0/3 description 80001.GE1.SMTRSC621CW.SMTRSCUO1ZW:CPE:SMTRSCUO1ZW:NETWORK-1-1-1-1:DHCP
+set interfaces ge-5/0/3 unit 1100 description 80.L1XX.808283..CHTR:CUST:FIA:29154:
+set interfaces ge-5/0/3 unit 1100 bandwidth 50m
+set interfaces ge-5/0/3 unit 1100 vlan-id 1100
+set interfaces ge-5/0/3 unit 1100 layer2-policer output-policer 50m
+set interfaces ge-5/0/3 unit 1100 family inet filter input FIA-Filter
+set interfaces ge-5/0/3 unit 1100 family inet policer arp FIA_ARP_Policer
+set interfaces ge-5/0/3 unit 1100 family inet address 24.142.197.97/29
+set interfaces ge-5/0/3 unit 1100 family inet6 filter input FIA-Filter-v6
+set interfaces ge-5/0/3 unit 1100 family inet6 address 2606:a000:0:8::f:421e/127
+deactivate interfaces ge-5/0/3 unit 1100 family inet6
+set class-of-service interfaces ge-5/0/3 unit 1100 apply-groups SERVICEPORT_FIA_COS
+set protocols oam ethernet link-fault-management interface ge-5/0/3 pdu-interval 1000
+set protocols lldp interface ge-5/0/3
+set bridge-domains CPEMGMT interface ge-5/0/3.99
+
+move to 
+
+P3205446@SMTRSC871QW> show configuration | display set | match 0/0/45 
+set interfaces xe-0/0/45 apply-groups DISABLEIF

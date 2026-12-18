@@ -1,0 +1,116 @@
+Current on 2CW
+
+set interfaces ae0 unit 400 description 33.L1XX.007098..TWCC:CUST:ELINE:27105:
+set interfaces ae0 unit 400 encapsulation vlan-ccc
+set interfaces ae0 unit 400 bandwidth 5m
+set interfaces ae0 unit 400 vlan-id 400
+set interfaces ae0 unit 400 family ccc policer input RL_5m
+set interfaces ae0 unit 400 family ccc policer output RL_5m
+set class-of-service interfaces ae0 unit 400 apply-groups TP_SERVICEPORT_QF_SILVER
+
+
+set interfaces ae0 unit 401 description 33.L1XX.007097..TWCC:CUST:ELINE:27105:
+set interfaces ae0 unit 401 encapsulation vlan-ccc
+set interfaces ae0 unit 401 bandwidth 20m
+set interfaces ae0 unit 401 vlan-id 401
+set interfaces ae0 unit 401 family ccc policer input RL_20m
+set interfaces ae0 unit 401 family ccc policer output RL_20m
+set class-of-service interfaces ae0 unit 401 apply-groups TP_SERVICEPORT_QF_SILVER
+set protocols l2circuit local-switching interface ae19.401 end-interface interface ae18.401
+set protocols l2circuit local-switching interface ae19.401 description "TRANS:ELINE:WSTV 13:33.L1XX.007097..TWCC"
+
+
+show configuration | display set | match local-switch
+
+set protocols l2circuit local-switching interface ae19.400 end-interface interface ae18.400
+set protocols l2circuit local-switching interface ae19.400 description "TRANS:ELINE:WSTV 13:33.L1XX.007098..TWCC"
+
+ 
+for Eline:
+show l2circuit connection interface ae19.400
+show l2circuit connection interface ae19.401
+show interfaces ae19.400 statistics
+show interfaces ae19.401 statistics
+monitor interface ae19.400
+monitor interface ae19.401
+
+show interfaces descriptions | no-more
+show chassis alarms
+show system alarms
+show ldp neighbor
+show configuration | display set | no-more
+show ethernet-switching table | no-more
+show interfaces diagnostics optics | no-more
+
+`Run a pre snap from a Scripthost jump server if MX/QFX:`
+`Refer to` %https://chalk.charter.com/x/AGMqR% `for useful pre/post show commands`
+mjsnapy -ip 24.199.192.112 -a pre -crq CRQ005000186002 -uid P3205446 -al
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CRQ # - CRQ005000186002
+
+Full service paths
+33.L1XX.007097..TWCC
+33.L1XX.007098..TWCC
+WNSLNCPV02Y ge-0/0/36 > WNSLNCPV2AW ge-0/0/0
+WNSLNCPV02Y ge-0/0/47 > WNSLNCPV2AW ge-0/0/1
+
+WNSLNCPV2AW ge-0/1/0 > WNSLNCPV2CW ae0 ge-3/0/1
+WNSLNCPV2AW ge-0/1/1 > WNSLNCPV2CW ae0 ge-3/0/0
+
+WNSLNCPV2CW ae0 > WNSLNCPV1CW > WNSLNCPV1QW ge-1/0/0> WNSLNCHY1AW
+
+------------------------------------------------------------------------------------------
+
+Planned
+
+WNSLNCPV02Y ge-0/0/47 > WNSLNCPV2QW ge-1/0/94
+
+Link to PDG - https://titan.chtrse.com/prod/enid/seni/ui/ST0A052M
+
+------------------------------------------------------------------------------
+
+Confirmation
+
+wnslncpv02y> show configuration | display set | match ge-0/0/47
+set interfaces ge-0/0/47 description "ge to wnslncpv2aw ge-0/0/1 (Studio Encoders via CMRC)"
+set interfaces ge-0/0/47 vlan-tagging
+set interfaces ge-0/0/47 mtu 1514
+set interfaces ge-0/0/47 unit 400 description "Video Source - wnslnchyvs1 Studio Encoder mgmt"
+set interfaces ge-0/0/47 unit 400 vlan-id 400
+set interfaces ge-0/0/47 unit 400 family inet filter output PROTECT_VIDEO_SOURCE
+set interfaces ge-0/0/47 unit 400 family inet address 76.59.63.85/30
+set interfaces ge-0/0/47 unit 401 description "Video Source - wnslnchyvs1 Studio Encoder streaming"
+set interfaces ge-0/0/47 unit 401 vlan-id 401
+set interfaces ge-0/0/47 unit 401 family inet filter output PROTECT_VIDEO_SOURCE
+set interfaces ge-0/0/47 unit 401 family inet address 172.17.201.97/30
+set protocols pim interface ge-0/0/47.401 family inet
+set protocols pim interface ge-0/0/47.401 mode sparse 
+
+
+
+NEO Jira - https://jira.charter.com/browse/NEOPROG-68354
+CRQ - CRQ005000186002
+NEO Task - TAS005000331176
+
+
+Circuit ID	Old VLAN	New VLAN
+25.L1XX.802186..CHTR	1201	1210
+25.L1XX.801840..TWCC	826	1209
